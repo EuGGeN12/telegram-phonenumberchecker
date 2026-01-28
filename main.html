@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Phone → Search Links</title>
+  <style>
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-top: 6px;
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px 14px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .out {
+      margin-top: 20px;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+    }
+    a {
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Caută contact după număr US</h2>
+
+<label>Număr telefon (ex: +1 (773) 809-9004)</label>
+<input id="phone" placeholder="+1 (773) 809-9004" />
+
+<button onclick="generate()">Generează linkuri</button>
+
+<div id="result" class="out" style="display:none;"></div>
+
+<script>
+function normalizeUS(phone) {
+  const digits = phone.replace(/\D/g, "");
+
+  // +1XXXXXXXXXX
+  if (digits.length === 11 && digits.startsWith("1")) {
+    return "+".concat(digits);
+  }
+
+  // XXXXXXXXXX
+  if (digits.length === 10) {
+    return "+1".concat(digits);
+  }
+
+  return "";
+}
+
+function generate() {
+  const input = document.getElementById("phone").value;
+  const e164 = normalizeUS(input);
+  const digitsOnly = input.replace(/\D/g, "");
+
+  if (!digitsOnly) {
+    alert("Introdu un număr valid");
+    return;
+  }
+
+  const google = `https://www.google.com/search?q=${encodeURIComponent(e164 || digitsOnly)}`;
+  const telegram = e164 ? `https://t.me/${e164}` : "—";
+  const truecaller = `https://www.truecaller.com/search/us/${digitsOnly}`;
+  const tel = e164 ? `tel:${e164}` : "—";
+
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").innerHTML = `
+    <b>Număr E.164:</b> ${e164 || "necunoscut"}<br><br>
+
+    📞 <b>Apel:</b><br>
+    <a href="${tel}">${tel}</a><br><br>
+
+    🔍 <b>Google:</b><br>
+    <a href="${google}" target="_blank">${google}</a><br><br>
+
+    💬 <b>Telegram:</b><br>
+    ${e164 
+      ? `<a href="${telegram}" target="_blank">${telegram}</a>`
+      : "Necesită format internațional +1XXXXXXXXXX"}
+    <br><br>
+
+    📇 <b>Truecaller:</b><br>
+    <a href="${truecaller}" target="_blank">${truecaller}</a>
+  `;
+}
+</script>
+
+</body>
+</html>
